@@ -6,12 +6,10 @@ Projet d'apprentissage : une pipeline GitHub Actions qui contrôle chaque modifi
 
 ## Le trajet d'une modification
 
-```mermaid
-flowchart LR
-    PR["Pull request"] --> S["secrets : gitleaks"]
-    S --> V["verifier : delta + validation"]
-    V --> M["Merge dans int"]
-    M --> D["livrer : déploiement simulé"]
+```text
+Pull request ──► secrets ──► verifier ──► merge dans int ──► livrer
+                 gitleaks    delta +                         déploiement
+                             validation                      simulé
 ```
 
 Si un contrôle échoue, le merge est bloqué.
