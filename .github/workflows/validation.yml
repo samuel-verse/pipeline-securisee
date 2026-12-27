@@ -1,0 +1,12 @@
+name: validation
+
+on:
+  pull_request:                    
+    branches: [int]       
+
+jobs:
+  verifier:
+    uses: ./.github/workflows/moteur.yml     
+    with:
+      validate: true       
+      target: ${{ github.base_ref }}         

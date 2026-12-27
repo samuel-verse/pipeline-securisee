@@ -1,0 +1,64 @@
+name: moteur
+
+on: 
+    workflow_call:
+        inputs:
+            target:
+                required: true
+                type: string
+            validate:
+                required: true
+                type: boolean
+    
+
+jobs:
+  pipeline:                      
+    runs-on: ubuntu-latest              # quelle machine
+    timeout-minutes: 10                 # limite de temps
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0                # tout l'historique
+
+      - name: delta
+        run: |
+            if [[ ${{inputs.validate}} == true ]]; then
+                differences="origin/${{ inputs.target}}..HEAD"
+            else
+                differences="HEAD^..HEAD"
+            fi
+
+            mkdir -p delta
+
+            git diff $differences --name-only --diff-filter=d -- src > liste.txt
+
+            cat liste.txt
+
+            while IFS= read -r file; do
+                mkdir -p "delta/$(dirname "$file")"
+                cp "$file" "delta/$file"
+            done < liste.txt
+            
+
+      - name: Valider
+        if: ${{inputs.validate}}            
+        run: |
+            numero=$(bash scripts/faux-sf.sh start | jq -r '.result.id') 
+            echo "Numéro de validation : $numero"
+
+            while true; do
+                statut=$(bash scripts/faux-sf.sh report | jq -r '.result.status')             
+                echo "Statut : $statut"
+
+                if [[ "$statut" == "Succeeded" ]]; then
+                    exit 0               
+                elif [[ "$statut" == "Failed" ]]; then
+                    exit 1               
+                fi
+
+                sleep 2                      
+            done
+
+      - name: Déployer
+        if: ${{! inputs.validate}}             
+        run: echo "Déploiement vers ${{ inputs.target}}"

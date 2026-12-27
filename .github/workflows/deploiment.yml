@@ -1,0 +1,12 @@
+name: déploiement
+
+on:
+  push:                    
+    branches: [int]       
+
+jobs:
+  livrer:
+    uses: ./.github/workflows/moteur.yml     
+    with:
+      validate: false      
+      target: ${{ github.ref_name }}         
